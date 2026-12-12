@@ -1,0 +1,19 @@
+name: Make EXE
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: pip install pyinstaller
+      - shell: bash
+        run: |
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          for f in *.py; do pyinstaller --onefile "$f"; done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: my-exe
+          path: dist/*.exe
